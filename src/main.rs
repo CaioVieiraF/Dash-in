@@ -1,4 +1,5 @@
 use dash_in::DashIn;
+use iced::{Task, widget::text_input::Id};
 
 mod dash_in;
 mod widgets;
@@ -17,7 +18,9 @@ pub const WINDOW_WIDTH: f32 = 1000.0;
 #[derive(Debug, Clone)]
 pub enum Message {
     Search(String),
+    PromptFocus(Id),
     Launch,
+    Close,
 }
 
 fn main() -> iced::Result {
@@ -27,7 +30,12 @@ fn main() -> iced::Result {
         .decorations(false)
         .level(iced::window::Level::AlwaysOnTop)
         .window_size((WINDOW_WIDTH, WINDOW_HEIGHT))
-        .subscription(dash_in::subscription)
+        .subscription(dash_in::on_window_event)
         .theme(DashIn::theme)
-        .run()
+        .run_with(|| {
+            (
+                DashIn::with_mode(dash_in::LaunchMode::AiPrompt),
+                Task::none(),
+            )
+        })
 }

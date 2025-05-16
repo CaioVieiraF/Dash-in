@@ -23,7 +23,13 @@ pub fn view<'a>(state: &'a DashIn) -> Element<'a, Message> {
 
     let _app_launcher = container(item_list).center_x(Fill);
 
-    let app_content = column![prompt(&state.input).on_input(Message::Search),].spacing(10);
+    let app_content = column![
+        prompt(&state.input)
+            .on_input(Message::Search)
+            .id("prompt")
+            .on_submit(Message::Launch)
+    ]
+    .spacing(10);
 
     container(app_content)
         .padding(CONTENT_PADDING)

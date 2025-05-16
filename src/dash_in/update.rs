@@ -1,8 +1,8 @@
-use iced::Task;
+use iced::{Task, widget::text_input};
 
 use crate::Message;
 
-use super::DashIn;
+use super::{DashIn, LaunchMode};
 
 fn open_app(name: impl Into<String>) {
     let name = name.into();
@@ -21,12 +21,19 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             state.input = content;
             Task::none()
         }
-        Message::Launch => {
-            if let Some(name) = &state.app_name {
-                open_app(name);
+        Message::Launch => match state.mode {
+            LaunchMode::AiPrompt => {
+                todo!()
             }
+            LaunchMode::AppLauncher => {
+                if let Some(name) = &state.app_name {
+                    open_app(name);
+                }
 
-            iced::exit()
-        }
+                iced::exit()
+            }
+        },
+        Message::PromptFocus(input_id) => text_input::focus(input_id),
+        Message::Close => iced::exit(),
     }
 }

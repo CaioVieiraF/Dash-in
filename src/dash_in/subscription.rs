@@ -1,13 +1,16 @@
-use iced::{Subscription, window};
+use iced::{
+    Subscription,
+    widget::text_input::Id,
+    window::{self, Event},
+};
 
 use crate::Message;
 
 use super::DashIn;
 
-pub fn subscription(state: &DashIn) -> Subscription<Message> {
-    if let Some(_id) = &state.input_field {
-        window::open_events().map(|_id| Message::Launch)
-    } else {
-        window::open_events().map(|_id| Message::Launch)
-    }
+pub fn on_window_event(_: &DashIn) -> Subscription<Message> {
+    window::events().map(|(_id, event)| match event {
+        Event::Unfocused => Message::Close,
+        _ => Message::PromptFocus(Id::from("prompt")),
+    })
 }
