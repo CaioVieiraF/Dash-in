@@ -7,7 +7,7 @@ use iced::{
     widget::{Button, button, text},
 };
 
-use crate::{BORDER_RADIUS, Message, TEXT_SIZE};
+use crate::{BORDER_RADIUS, INPUT_TEXT_SIZE, Message};
 
 pub fn list_button<'a>(content: &'a str) -> Button<'a, Message> {
     button(
@@ -15,7 +15,7 @@ pub fn list_button<'a>(content: &'a str) -> Button<'a, Message> {
             .width(Fill)
             .align_x(Left)
             .align_y(Center)
-            .size(TEXT_SIZE),
+            .size(INPUT_TEXT_SIZE),
     )
     .style(|theme: &Theme, status| {
         let pallete = theme.extended_palette();

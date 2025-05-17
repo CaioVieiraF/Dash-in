@@ -3,14 +3,14 @@ use iced::{
     widget::{TextInput, text_input},
 };
 
-use crate::{BORDER_RADIUS, INPUT_PADDING, Message, TEXT_SIZE};
+use crate::{BORDER_RADIUS, INPUT_PADDING, INPUT_TEXT_SIZE, Message};
 
 pub fn prompt<'a>(text_state: &'a str) -> TextInput<'a, Message> {
     let input_placeholder = "Search...";
 
     text_input(input_placeholder, text_state)
         .on_input(Message::Search)
-        .size(TEXT_SIZE)
+        .size(INPUT_TEXT_SIZE)
         .padding(INPUT_PADDING)
         .style(|theme: &Theme, _| {
             let pallete = theme.extended_palette();
