@@ -1,52 +1,59 @@
-pub mod subscription;
-pub mod update;
-pub mod view;
+use iced::{Color, Theme, theme::Palette};
 
-use std::sync::Arc;
 pub use subscription::on_window_event;
 pub use update::update;
 pub use view::view;
 
-use iced::{Color, Theme, theme::Palette};
+use crate::ollama::Ollama;
 
-#[derive(Default)]
+pub mod subscription;
+pub mod update;
+pub mod view;
+
 pub enum LaunchMode {
-    #[default]
-    AppLauncher,
-    AiPrompt,
+    AppLauncher {
+        app_name: Option<String>,
+        search_app_list: Vec<String>,
+        all_apps: Vec<String>,
+    },
+    AiPrompt {
+        output: String,
+    },
 }
 
-pub struct DashIn<'a> {
-    input: String,
-    mode: LaunchMode,
-    output_from_ai: String,
-    app_name: Option<&'a str>,
-    all_apps: Arc<[&'a str]>,
-    search_app_list: Arc<[&'a str]>,
-}
-
-fn list_apps<'a>() -> Vec<&'a str> {
-    //let raw_apps = fs::read_dir("").unwrap();
-    let apps = vec!["firefox", "alacritty", "steam"];
-    apps
-}
-
-impl Default for DashIn<'_> {
+impl Default for LaunchMode {
     fn default() -> Self {
         let app_list = list_apps();
-        DashIn {
-            input: String::from(""),
-            mode: LaunchMode::default(),
-            app_name: Option::default(),
-            output_from_ai: String::from("Result will be shown here..."),
-            all_apps: Arc::from(app_list.clone()),
-            search_app_list: Arc::from(app_list),
+        LaunchMode::AppLauncher {
+            app_name: Some(String::default()),
+            all_apps: app_list.clone(),
+            search_app_list: app_list,
         }
     }
 }
 
-impl DashIn<'_> {
-    pub fn with_mode<'a>(mode: LaunchMode) -> DashIn<'a> {
+pub struct DashIn {
+    input: String,
+    mode: LaunchMode,
+}
+
+fn list_apps<'a>() -> Vec<String> {
+    //let raw_apps = fs::read_dir("").unwrap();
+    let apps = vec!["firefox".to_string(), "alacritty".to_string(), "steam".to_string()];
+    apps
+}
+
+impl Default for DashIn {
+    fn default() -> Self {
+        DashIn {
+            input: String::from(""),
+            mode: LaunchMode::default(),
+        }
+    }
+}
+
+impl DashIn {
+    pub fn with_mode<'a>(mode: LaunchMode) -> DashIn {
         DashIn {
             mode,
             ..Default::default()

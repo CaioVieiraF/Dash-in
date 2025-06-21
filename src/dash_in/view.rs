@@ -4,38 +4,49 @@ use iced::{
     border::Radius,
     widget::{Container, column, container, text},
 };
-
+use iced::widget::Column;
 use crate::{
     BORDER_RADIUS, BORDER_WIDTH, CONTENT_PADDING, Message, RESULT_TEXT_SIZE,
     widgets::{list_button::list_button, prompt::prompt},
 };
 
-use super::DashIn;
+use super::{DashIn, LaunchMode};
 
-pub fn app_launcher<'a>(state: &'a DashIn) -> Container<'a, Message> {
-    let item_list = column(
-        state
-            .search_app_list
-            .iter()
-            .map(|name| list_button(name).on_press(Message::Launch).into()),
-    )
-    .spacing(5);
+pub fn app_launcher(state: &DashIn) -> Container<Message> {
+    let mut item_list: Column<Message> = column![].spacing(5);
+
+    if let LaunchMode::AppLauncher {
+        search_app_list, ..
+    } = &state.mode
+    {
+        item_list = column(
+            search_app_list
+                .iter()
+                .map(|name| list_button(name).on_press(Message::Send).into()),
+        )
+        .spacing(5);
+
+
+    }
 
     container(item_list).center_x(Fill)
 }
 
-pub fn show_ai_result<'a>(state: &'a DashIn) -> Container<'a, Message> {
-    let content = text(state.output_from_ai.clone()).size(RESULT_TEXT_SIZE);
+pub fn show_ai_result(state: &DashIn) -> Container<Message> {
+    let mut content = text("...");
+    if let LaunchMode::AiPrompt { output, .. } = &state.mode {
+        content = text(output.clone()).size(RESULT_TEXT_SIZE);
+    }
 
     container(content).max_height(800).padding(CONTENT_PADDING)
 }
 
-pub fn view<'a>(state: &'a DashIn) -> Element<'a, Message> {
+pub fn view(state: &DashIn) -> Element<Message> {
     let app_content = column![
         prompt(&state.input)
-            .on_input(Message::Search)
+            .on_input(Message::Typing)
             .id("prompt")
-            .on_submit(Message::Launch),
+            .on_submit(Message::Send),
         show_ai_result(&state)
     ]
     .spacing(10);

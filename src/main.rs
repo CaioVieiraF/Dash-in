@@ -1,5 +1,7 @@
+use bytes::Bytes;
 use dash_in::DashIn;
 use iced::{Size, Task, widget::text_input::Id, window};
+use ollama::Ollama;
 
 mod dash_in;
 mod ollama;
@@ -16,11 +18,16 @@ pub const WINDOW_WIDTH: f32 = 1000.0;
 
 #[derive(Debug, Clone)]
 pub enum Message {
-    Search(String),
     PromptFocus(Id),
-    Done(String),
-    Launch,
+    Ai(AiMessage),
+    Typing(String),
+    Send,
     Close,
+}
+
+#[derive(Debug, Clone)]
+pub enum AiMessage {
+    ReceiveResponse(Bytes),
 }
 
 fn main() -> iced::Result {
@@ -37,9 +44,10 @@ fn main() -> iced::Result {
         .subscription(dash_in::on_window_event)
         .theme(DashIn::theme)
         .run_with(|| {
-            (
-                DashIn::with_mode(dash_in::LaunchMode::AiPrompt),
-                Task::none(),
-            )
+            let mode = dash_in::LaunchMode::AiPrompt {
+                output: String::from("Result will be shown here..."),
+            };
+
+            (DashIn::with_mode(mode), Task::none())
         })
 }

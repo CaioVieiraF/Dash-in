@@ -9,7 +9,7 @@ use iced::{
 
 use crate::{BORDER_RADIUS, INPUT_TEXT_SIZE, Message};
 
-pub fn list_button<'a>(content: &'a str) -> Button<'a, Message> {
+pub fn list_button(content: &str) -> Button<Message> {
     button(
         text(content)
             .width(Fill)
