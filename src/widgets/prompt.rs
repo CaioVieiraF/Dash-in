@@ -1,9 +1,8 @@
+use crate::{BORDER_RADIUS, INPUT_PADDING, INPUT_TEXT_SIZE, Message};
 use iced::{
     Theme, border,
     widget::{TextInput, text_input},
 };
-use iced::widget::text_input::Status;
-use crate::{BORDER_RADIUS, INPUT_PADDING, INPUT_TEXT_SIZE, Message};
 
 pub fn prompt(text_state: &str) -> TextInput<Message> {
     let input_placeholder = "Search...";
@@ -26,9 +25,7 @@ pub fn prompt(text_state: &str) -> TextInput<Message> {
             };
 
             match status {
-                _ => {
-                    base_theme
-                }
+                _ => base_theme,
             }
         })
 }

@@ -37,8 +37,11 @@ pub fn app_launcher(state: &DashIn) -> Container<Message> {
 
 pub fn show_ai_result(state: &DashIn) -> Container<Message> {
     if let LaunchMode::AiPrompt { output, .. } = &state.mode {
-        let mut settings = markdown::Settings::default();
-        settings.text_size = Pixels::from(RESULT_TEXT_SIZE);
+        let mut settings = markdown::Settings {
+            text_size: Pixels::from(RESULT_TEXT_SIZE),
+            code_size: Pixels::from(RESULT_TEXT_SIZE),
+            ..Default::default()
+        };
 
         let formated_content = markdown(
             output,

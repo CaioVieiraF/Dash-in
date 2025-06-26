@@ -1,6 +1,6 @@
 use iced::widget::{
     Container, Scrollable,
-    scrollable::{self, Rail},
+    scrollable::{self},
 };
 
 use crate::Message;

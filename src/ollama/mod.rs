@@ -1,8 +1,5 @@
 use std::{fmt::Display, sync::Arc};
 
-use crate::{AiMessage, Message};
-use bytes::Bytes;
-use futures_core::Stream;
 use reqwest::Response;
 use serde::{Deserialize, Serialize};
 
@@ -78,7 +75,7 @@ impl Ollama {
 
         let url = "http://localhost:11434/api/chat";
         let client = reqwest::Client::new();
-        let mut response = client.post(url).json(&payload).send().await.ok().unwrap();
+        let response = client.post(url).json(&payload).send().await.ok().unwrap();
         response
     }
 }
