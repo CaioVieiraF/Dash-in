@@ -1,13 +1,18 @@
+use crate::AiMessage;
+use crate::widgets::prompt::prompt;
+use crate::widgets::scrollable::scrollable;
+use iced::Pixels;
+use iced::widget::{Column, markdown};
 use iced::{
     Background, Border, Color, Element,
     Length::{self, Fill},
     border::Radius,
     widget::{Container, column, container, text},
 };
-use iced::widget::Column;
+
 use crate::{
     BORDER_RADIUS, BORDER_WIDTH, CONTENT_PADDING, Message, RESULT_TEXT_SIZE,
-    widgets::{list_button::list_button, prompt::prompt},
+    widgets::list_button::list_button,
 };
 
 use super::{DashIn, LaunchMode};
@@ -25,20 +30,27 @@ pub fn app_launcher(state: &DashIn) -> Container<Message> {
                 .map(|name| list_button(name).on_press(Message::Send).into()),
         )
         .spacing(5);
-
-
     }
 
     container(item_list).center_x(Fill)
 }
 
 pub fn show_ai_result(state: &DashIn) -> Container<Message> {
-    let mut content = text("...");
     if let LaunchMode::AiPrompt { output, .. } = &state.mode {
-        content = text(output.clone()).size(RESULT_TEXT_SIZE);
-    }
+        let mut settings = markdown::Settings::default();
+        settings.text_size = Pixels::from(RESULT_TEXT_SIZE);
 
-    container(content).max_height(800).padding(CONTENT_PADDING)
+        let formated_content = markdown(
+            output,
+            settings,
+            markdown::Style::from_palette(state.theme().palette()),
+        )
+        .map(|l| Message::Ai(AiMessage::LinkClicked(l)));
+
+        container(formated_content).padding(CONTENT_PADDING)
+    } else {
+        container(text("...")).padding(CONTENT_PADDING)
+    }
 }
 
 pub fn view(state: &DashIn) -> Element<Message> {
@@ -47,7 +59,7 @@ pub fn view(state: &DashIn) -> Element<Message> {
             .on_input(Message::Typing)
             .id("prompt")
             .on_submit(Message::Send),
-        show_ai_result(&state)
+        scrollable(show_ai_result(&state)),
     ]
     .spacing(10);
 

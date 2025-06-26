@@ -1,7 +1,11 @@
 use bytes::Bytes;
+use iced::{
+    Size, Task,
+    widget::{markdown, text_input::Id},
+    window,
+};
+
 use dash_in::DashIn;
-use iced::{Size, Task, widget::text_input::Id, window};
-use ollama::Ollama;
 
 mod dash_in;
 mod ollama;
@@ -10,11 +14,11 @@ mod widgets;
 pub const BORDER_WIDTH: f32 = 2.0;
 pub const BORDER_RADIUS: f32 = 4.0;
 pub const INPUT_PADDING: u16 = 20;
-pub const CONTENT_PADDING: u16 = 10;
+pub const CONTENT_PADDING: u16 = 16;
 pub const INPUT_TEXT_SIZE: u16 = 40;
 pub const RESULT_TEXT_SIZE: u16 = 24;
-pub const WINDOW_HEIGHT: f32 = 800.0;
-pub const WINDOW_WIDTH: f32 = 1000.0;
+pub const WINDOW_HEIGHT: f32 = 1000.0;
+pub const WINDOW_WIDTH: f32 = 1400.0;
 
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -28,6 +32,7 @@ pub enum Message {
 #[derive(Debug, Clone)]
 pub enum AiMessage {
     ReceiveResponse(Bytes),
+    LinkClicked(markdown::Url),
 }
 
 fn main() -> iced::Result {
@@ -43,11 +48,5 @@ fn main() -> iced::Result {
         })
         .subscription(dash_in::on_window_event)
         .theme(DashIn::theme)
-        .run_with(|| {
-            let mode = dash_in::LaunchMode::AiPrompt {
-                output: String::from("Result will be shown here..."),
-            };
-
-            (DashIn::with_mode(mode), Task::none())
-        })
+        .run_with(|| (DashIn::with_mode(dash_in::LaunchMode::ai()), Task::none()))
 }

@@ -1,10 +1,10 @@
 use std::{fmt::Display, sync::Arc};
 
+use crate::{AiMessage, Message};
 use bytes::Bytes;
 use futures_core::Stream;
 use reqwest::Response;
 use serde::{Deserialize, Serialize};
-use crate::{AiMessage, Message};
 
 #[derive(Serialize, Deserialize, Debug)]
 pub enum OllamaRole {
@@ -57,7 +57,7 @@ impl From<String> for OllamaPayload {
         }];
 
         OllamaPayload {
-            model: "gemma2".to_string(),
+            model: "gemma3:12b".to_string(),
             messages,
         }
     }
@@ -66,7 +66,7 @@ impl From<String> for OllamaPayload {
 impl Default for Ollama {
     fn default() -> Self {
         Ollama {
-            model: Arc::from("gemma2"),
+            model: Arc::from("gemma3:12b"),
             ai_output: String::new(),
         }
     }

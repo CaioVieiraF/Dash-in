@@ -1,10 +1,8 @@
-use iced::{Color, Theme, theme::Palette};
+use iced::{Color, Theme, theme::Palette, widget::markdown};
 
 pub use subscription::on_window_event;
 pub use update::update;
 pub use view::view;
-
-use crate::ollama::Ollama;
 
 pub mod subscription;
 pub mod update;
@@ -17,7 +15,8 @@ pub enum LaunchMode {
         all_apps: Vec<String>,
     },
     AiPrompt {
-        output: String,
+        output: Vec<markdown::Item>,
+        raw_output: String,
     },
 }
 
@@ -32,6 +31,15 @@ impl Default for LaunchMode {
     }
 }
 
+impl LaunchMode {
+    pub fn ai() -> LaunchMode {
+        LaunchMode::AiPrompt {
+            output: markdown::parse("Result will be shown here...").collect(),
+            raw_output: "Result will be shown here...".to_string(),
+        }
+    }
+}
+
 pub struct DashIn {
     input: String,
     mode: LaunchMode,
@@ -39,7 +47,11 @@ pub struct DashIn {
 
 fn list_apps<'a>() -> Vec<String> {
     //let raw_apps = fs::read_dir("").unwrap();
-    let apps = vec!["firefox".to_string(), "alacritty".to_string(), "steam".to_string()];
+    let apps = vec![
+        "firefox".to_string(),
+        "alacritty".to_string(),
+        "steam".to_string(),
+    ];
     apps
 }
 

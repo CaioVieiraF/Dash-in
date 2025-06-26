@@ -1,3 +1,4 @@
+use iced::widget::markdown;
 use iced::{Task, widget::text_input};
 
 use super::{DashIn, LaunchMode};
@@ -28,8 +29,11 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             Task::none()
         }
         Message::Send => match &mut state.mode {
-            LaunchMode::AiPrompt { output, .. } => {
+            LaunchMode::AiPrompt {
+                output, raw_output, ..
+            } => {
                 output.clear();
+                raw_output.clear();
 
                 Task::future(Ollama::ask(state.input.clone())).then(|r| {
                     Task::run(r.bytes_stream(), |m| {
@@ -47,9 +51,15 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
         },
 
         Message::Ai(AiMessage::ReceiveResponse(result)) => {
-            if let LaunchMode::AiPrompt { output, .. } = &mut state.mode {
+            if let LaunchMode::AiPrompt {
+                raw_output, output, ..
+            } = &mut state.mode
+            {
                 if let Ok(msg) = serde_json::from_slice::<OllamaResponse>(&result) {
-                    output.push_str(&msg.message.content);
+                    raw_output.push_str(&msg.message.content);
+
+                    output.clear();
+                    output.extend(markdown::parse(&raw_output));
                 }
                 //if let Ok(r) = result {
                 //    if let Ok(msg) = serde_json::from_slice::<OllamaResponse>(&r) {
@@ -59,6 +69,9 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             }
 
             Task::none()
+        }
+        Message::Ai(AiMessage::LinkClicked(_)) => {
+            unimplemented!()
         }
         Message::PromptFocus(input_id) => text_input::focus(input_id),
         Message::Close => iced::exit(),
