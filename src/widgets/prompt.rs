@@ -1,6 +1,7 @@
 use crate::{BORDER_RADIUS, INPUT_PADDING, INPUT_TEXT_SIZE, Message};
 use iced::{
-    Theme, border,
+    Theme,
+    border::{self, Radius},
     widget::{TextInput, text_input},
 };
 
@@ -14,14 +15,12 @@ pub fn prompt(text_state: &str) -> TextInput<Message> {
         .style(|theme: &Theme, status| {
             let pallete = theme.extended_palette();
             let base_theme = text_input::Style {
-                background: pallete.background.weak.color.into(),
-                border: border::rounded(BORDER_RADIUS)
-                    .color(pallete.secondary.weak.color)
-                    .width(2),
-                icon: pallete.background.weak.color,
+                background: pallete.secondary.weak.color.into(),
+                border: border::rounded(Radius::new(0).left(BORDER_RADIUS)),
+                icon: pallete.secondary.base.color,
                 placeholder: pallete.background.base.text,
-                value: pallete.background.weak.text,
-                selection: pallete.secondary.weak.color,
+                value: pallete.secondary.base.text,
+                selection: pallete.secondary.strong.color,
             };
 
             match status {

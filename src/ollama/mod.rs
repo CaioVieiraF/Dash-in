@@ -44,19 +44,17 @@ pub struct OllamaResponse {
 pub struct Ollama {
     model: Arc<str>,
     ai_output: String,
+    ai_input: Option<String>,
 }
 
-impl From<String> for OllamaPayload {
-    fn from(value: String) -> Self {
+impl OllamaPayload {
+    fn new(value: String, model: String) -> Self {
         let messages = vec![OllamaMsg {
             role: OllamaRole::User,
             content: value.clone(),
         }];
 
-        OllamaPayload {
-            model: "gemma3:12b".to_string(),
-            messages,
-        }
+        OllamaPayload { model, messages }
     }
 }
 
@@ -64,18 +62,43 @@ impl Default for Ollama {
     fn default() -> Self {
         Ollama {
             model: Arc::from("gemma3:12b"),
-            ai_output: String::new(),
+            ai_output: "Result will be shown here...".to_string(),
+            ai_input: None,
         }
     }
 }
 
 impl Ollama {
-    pub async fn ask(msg: impl Into<String>) -> Response {
-        let payload = OllamaPayload::from(msg.into());
-
+    pub async fn ask(msg: String, model: String) -> Response {
+        let payload = OllamaPayload::new(msg, model);
         let url = "http://localhost:11434/api/chat";
         let client = reqwest::Client::new();
         let response = client.post(url).json(&payload).send().await.ok().unwrap();
+
         response
+    }
+
+    pub fn set_message(&mut self, msg: String) {
+        self.ai_input = Some(msg);
+    }
+
+    pub fn get_message(&self) -> Option<&String> {
+        self.ai_input.as_ref()
+    }
+
+    pub fn get_model(&self) -> String {
+        self.model.to_string()
+    }
+
+    pub fn output(&self) -> &str {
+        &self.ai_output
+    }
+
+    pub fn append(&mut self, str: &str) {
+        self.ai_output.push_str(str);
+    }
+
+    pub fn clear(&mut self) {
+        self.ai_output.clear();
     }
 }

@@ -4,6 +4,8 @@ pub use subscription::on_window_event;
 pub use update::update;
 pub use view::view;
 
+use crate::ollama::Ollama;
+
 pub mod subscription;
 pub mod update;
 pub mod view;
@@ -16,7 +18,7 @@ pub enum LaunchMode {
     },
     AiPrompt {
         output: Vec<markdown::Item>,
-        raw_output: String,
+        ollama: Ollama,
     },
 }
 
@@ -35,7 +37,7 @@ impl LaunchMode {
     pub fn ai() -> LaunchMode {
         LaunchMode::AiPrompt {
             output: markdown::parse("Result will be shown here...").collect(),
-            raw_output: "Result will be shown here...".to_string(),
+            ollama: Ollama::default(),
         }
     }
 }
@@ -43,6 +45,7 @@ impl LaunchMode {
 pub struct DashIn {
     input: String,
     mode: LaunchMode,
+    awaiting: bool,
 }
 
 fn list_apps<'a>() -> Vec<String> {
@@ -60,6 +63,7 @@ impl Default for DashIn {
         DashIn {
             input: String::from(""),
             mode: LaunchMode::default(),
+            awaiting: false,
         }
     }
 }
@@ -75,7 +79,6 @@ impl DashIn {
         let base_palette = Theme::KanagawaDragon.palette();
         let new_palette = Palette {
             background: Color::from_rgba(0.0, 0.0, 0.0, 0.0),
-            primary: base_palette.background,
             ..base_palette
         };
 

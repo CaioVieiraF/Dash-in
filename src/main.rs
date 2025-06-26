@@ -33,6 +33,7 @@ pub enum Message {
 pub enum AiMessage {
     ReceiveResponse(Bytes),
     LinkClicked(markdown::Url),
+    Finished,
 }
 
 fn main() -> iced::Result {

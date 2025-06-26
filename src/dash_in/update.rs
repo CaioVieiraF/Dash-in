@@ -13,14 +13,6 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
     match message {
         Message::Typing(content) => {
             if let &mut LaunchMode::AppLauncher { .. } = &mut state.mode {
-                // search_app_list = Vec::new();
-                //
-                //
-                // search_app_list = all_apps
-                //     .iter()
-                //     .filter(|x| x.to_lowercase().contains(&content.to_lowercase()))
-                //     .map(|y| y.clone())
-                //     .collect();
                 unimplemented!();
             }
 
@@ -29,17 +21,21 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             Task::none()
         }
         Message::Send => match &mut state.mode {
-            LaunchMode::AiPrompt {
-                output, raw_output, ..
-            } => {
+            LaunchMode::AiPrompt { output, ollama } => {
                 output.clear();
-                raw_output.clear();
+                ollama.clear();
+                ollama.set_message(state.input.clone());
+                state.awaiting = true;
 
-                Task::future(Ollama::ask(state.input.clone())).then(|r| {
-                    Task::run(r.bytes_stream(), |m| {
-                        Message::Ai(AiMessage::ReceiveResponse(m.unwrap()))
+                if let Some(msg) = ollama.get_message() {
+                    Task::future(Ollama::ask(msg.clone(), ollama.get_model())).then(|r| {
+                        Task::run(r.bytes_stream(), |m| {
+                            Message::Ai(AiMessage::ReceiveResponse(m.unwrap()))
+                        })
                     })
-                })
+                } else {
+                    Task::none()
+                }
             }
             LaunchMode::AppLauncher { app_name, .. } => {
                 if let Some(name) = app_name {
@@ -50,22 +46,20 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             }
         },
 
+        Message::Ai(AiMessage::Finished) => {
+            state.awaiting = false;
+
+            Task::none()
+        }
+
         Message::Ai(AiMessage::ReceiveResponse(result)) => {
-            if let LaunchMode::AiPrompt {
-                raw_output, output, ..
-            } = &mut state.mode
-            {
+            if let LaunchMode::AiPrompt { output, ollama, .. } = &mut state.mode {
                 if let Ok(msg) = serde_json::from_slice::<OllamaResponse>(&result) {
-                    raw_output.push_str(&msg.message.content);
+                    ollama.append(&msg.message.content);
 
                     output.clear();
-                    output.extend(markdown::parse(&raw_output));
+                    output.extend(markdown::parse(ollama.output()));
                 }
-                //if let Ok(r) = result {
-                //    if let Ok(msg) = serde_json::from_slice::<OllamaResponse>(&r) {
-                //        state.output_from_ai.push_str(&msg.message.content);
-                //    }
-                //}
             }
 
             Task::none()

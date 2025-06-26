@@ -1,5 +1,6 @@
 use crate::AiMessage;
 use crate::widgets::prompt::prompt;
+use crate::widgets::prompt_button::prompt_button;
 use crate::widgets::scrollable::scrollable;
 use iced::Pixels;
 use iced::widget::{Column, markdown};
@@ -7,7 +8,7 @@ use iced::{
     Background, Border, Color, Element,
     Length::{self, Fill},
     border::Radius,
-    widget::{Container, column, container, text},
+    widget::{Container, column, container, row, text},
 };
 
 use crate::{
@@ -37,7 +38,7 @@ pub fn app_launcher(state: &DashIn) -> Container<Message> {
 
 pub fn show_ai_result(state: &DashIn) -> Container<Message> {
     if let LaunchMode::AiPrompt { output, .. } = &state.mode {
-        let mut settings = markdown::Settings {
+        let settings = markdown::Settings {
             text_size: Pixels::from(RESULT_TEXT_SIZE),
             code_size: Pixels::from(RESULT_TEXT_SIZE),
             ..Default::default()
@@ -58,26 +59,33 @@ pub fn show_ai_result(state: &DashIn) -> Container<Message> {
 
 pub fn view(state: &DashIn) -> Element<Message> {
     let app_content = column![
-        prompt(&state.input)
-            .on_input(Message::Typing)
-            .id("prompt")
-            .on_submit(Message::Send),
+        row![
+            prompt(&state.input)
+                .on_input(Message::Typing)
+                .id("prompt")
+                .on_submit(Message::Send),
+            prompt_button(">").on_press(Message::Send)
+        ]
+        .padding(0),
         scrollable(show_ai_result(&state)),
     ]
     .spacing(10);
-
+    // border::rounded(Radius::new(0).left(BORDER_RADIUS))
+    //                     .color(pallete.secondary.weak.color)
+    //                     .width(2)
     container(app_content)
         .padding(CONTENT_PADDING)
         .style(|theme| {
             let palette = theme.extended_palette();
+
             iced::widget::container::Style {
                 border: Border {
                     width: BORDER_WIDTH,
                     radius: Radius::new(BORDER_RADIUS),
-                    color: Color::from_rgb(0.3, 0.3, 0.3),
+                    color: palette.secondary.base.color,
                     ..Default::default()
                 },
-                background: Some(Background::from(palette.primary.weak.color)),
+                background: Some(palette.background.weak.color.into()),
                 ..Default::default()
             }
         })
