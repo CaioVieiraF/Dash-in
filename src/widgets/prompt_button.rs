@@ -11,32 +11,26 @@ pub fn prompt_button(content: &str) -> Button<Message> {
     button(content)
         .style(|theme: &Theme, status| {
             let pallete = theme.extended_palette();
+            let base_theme = button::Style {
+                background: Some(pallete.primary.base.color.into()),
+                text_color: pallete.primary.base.text,
+                border: border::rounded(Radius::new(0).right(BORDER_RADIUS)),
+                shadow: Shadow::default(),
+            };
 
             match status {
-                button::Status::Active => button::Style {
-                    background: Some(pallete.primary.weak.color.into()),
-                    text_color: pallete.primary.weak.text,
-                    border: border::rounded(Radius::new(0).right(BORDER_RADIUS)),
-                    shadow: Shadow::default(),
-                },
+                button::Status::Active => base_theme,
                 button::Status::Disabled => button::Style {
                     background: Some(pallete.primary.weak.color.into()),
                     text_color: pallete.primary.weak.text,
-                    border: border::rounded(Radius::new(0).right(BORDER_RADIUS)),
-                    shadow: Shadow::default(),
+                    ..base_theme
                 },
                 button::Status::Hovered => button::Style {
                     background: Some(pallete.primary.strong.color.into()),
-                    text_color: pallete.primary.weak.text,
-                    border: border::rounded(Radius::new(0).right(BORDER_RADIUS)),
-                    shadow: Shadow::default(),
+                    text_color: pallete.primary.strong.text,
+                    ..base_theme
                 },
-                button::Status::Pressed => button::Style {
-                    background: Some(pallete.primary.strong.color.into()),
-                    text_color: pallete.primary.weak.text,
-                    border: border::rounded(Radius::new(0).right(BORDER_RADIUS)),
-                    shadow: Shadow::default(),
-                },
+                button::Status::Pressed => button::Style { ..base_theme },
             }
         })
         .padding(INPUT_PADDING)

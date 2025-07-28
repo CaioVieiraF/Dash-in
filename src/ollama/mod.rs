@@ -3,7 +3,7 @@ use std::{fmt::Display, sync::Arc};
 use reqwest::Response;
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub enum OllamaRole {
     #[serde(rename = "user")]
     User,
@@ -21,7 +21,7 @@ impl Display for OllamaRole {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct OllamaMsg {
     role: OllamaRole,
     pub content: String,
@@ -33,7 +33,7 @@ pub struct OllamaPayload {
     messages: Vec<OllamaMsg>,
 }
 
-#[derive(Deserialize, Serialize, Debug)]
+#[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct OllamaResponse {
     model: String,
     created_at: String,

@@ -31,7 +31,7 @@ pub enum Message {
 
 #[derive(Debug, Clone)]
 pub enum AiMessage {
-    ReceiveResponse(Bytes),
+    ReceiveStream(Bytes),
     LinkClicked(markdown::Url),
     Finished,
 }

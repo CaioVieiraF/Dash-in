@@ -19,8 +19,8 @@ pub fn prompt(text_state: &str) -> TextInput<Message> {
                 border: border::rounded(Radius::new(0).left(BORDER_RADIUS)),
                 icon: pallete.secondary.base.color,
                 placeholder: pallete.background.base.text,
-                value: pallete.secondary.base.text,
-                selection: pallete.secondary.strong.color,
+                value: pallete.secondary.weak.text,
+                selection: pallete.primary.strong.color,
             };
 
             match status {

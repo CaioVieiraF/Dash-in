@@ -17,6 +17,7 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             }
 
             state.input = content.into();
+            state.awaiting = false;
 
             Task::none()
         }
@@ -25,13 +26,17 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
                 output.clear();
                 ollama.clear();
                 ollama.set_message(state.input.clone());
+
                 state.awaiting = true;
 
                 if let Some(msg) = ollama.get_message() {
                     Task::future(Ollama::ask(msg.clone(), ollama.get_model())).then(|r| {
-                        Task::run(r.bytes_stream(), |m| {
-                            Message::Ai(AiMessage::ReceiveResponse(m.unwrap()))
+                        let task = Task::run(r.bytes_stream(), |m| {
+                            Message::Ai(AiMessage::ReceiveStream(m.unwrap()))
                         })
+                        .abortable();
+
+                        task.0
                     })
                 } else {
                     Task::none()
@@ -52,7 +57,7 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             Task::none()
         }
 
-        Message::Ai(AiMessage::ReceiveResponse(result)) => {
+        Message::Ai(AiMessage::ReceiveStream(result)) => {
             if let LaunchMode::AiPrompt { output, ollama, .. } = &mut state.mode {
                 if let Ok(msg) = serde_json::from_slice::<OllamaResponse>(&result) {
                     ollama.append(&msg.message.content);

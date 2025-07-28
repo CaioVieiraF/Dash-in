@@ -5,7 +5,7 @@ use crate::widgets::scrollable::scrollable;
 use iced::Pixels;
 use iced::widget::{Column, markdown};
 use iced::{
-    Background, Border, Color, Element,
+    Border, Element,
     Length::{self, Fill},
     border::Radius,
     widget::{Container, column, container, row, text},
@@ -64,15 +64,21 @@ pub fn view(state: &DashIn) -> Element<Message> {
                 .on_input(Message::Typing)
                 .id("prompt")
                 .on_submit(Message::Send),
-            prompt_button(">").on_press(Message::Send)
+            prompt_button(">").on_press_maybe(if state.awaiting {
+                None
+            } else {
+                Some(Message::Send)
+            })
         ]
         .padding(0),
         scrollable(show_ai_result(&state)),
     ]
     .spacing(10);
+
     // border::rounded(Radius::new(0).left(BORDER_RADIUS))
     //                     .color(pallete.secondary.weak.color)
     //                     .width(2)
+
     container(app_content)
         .padding(CONTENT_PADDING)
         .style(|theme| {
