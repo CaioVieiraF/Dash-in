@@ -1,4 +1,5 @@
 use bytes::Bytes;
+use genai::chat::{ChatResponse, ChatStreamEvent, ChatStreamResponse};
 use iced::{
     Size, Task,
     widget::{markdown, text_input::Id},
@@ -31,8 +32,9 @@ pub enum Message {
 
 #[derive(Debug, Clone)]
 pub enum AiMessage {
-    ReceiveStream(Bytes),
     LinkClicked(markdown::Url),
+    Response(ChatResponse),
+    Failed,
     Finished,
 }
 

@@ -1,9 +1,10 @@
+use genai::Client;
+use genai::chat::{ChatMessage, ChatRequest, ChatStreamResponse};
 use iced::widget::markdown;
 use iced::{Task, widget::text_input};
 
 use super::{DashIn, LaunchMode};
-use crate::ollama::Ollama;
-use crate::{AiMessage, Message, ollama::OllamaResponse};
+use crate::{AiMessage, Message};
 
 fn open_app(name: String) {
     println!("{name}");
@@ -22,25 +23,26 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             Task::none()
         }
         Message::Send => match &mut state.mode {
-            LaunchMode::AiPrompt { output, ollama } => {
+            LaunchMode::AiPrompt { output, model, .. } => {
                 output.clear();
-                ollama.clear();
-                ollama.set_message(state.input.clone());
-
                 state.awaiting = true;
 
-                if let Some(msg) = ollama.get_message() {
-                    Task::future(Ollama::ask(msg.clone(), ollama.get_model())).then(|r| {
-                        let task = Task::run(r.bytes_stream(), |m| {
-                            Message::Ai(AiMessage::ReceiveStream(m.unwrap()))
-                        })
-                        .abortable();
+                let user_input = state.input.clone();
+                let client = Client::default();
+                let model = model.clone();
 
-                        task.0
-                    })
-                } else {
-                    Task::none()
-                }
+                let chat_req = ChatRequest::new(vec![ChatMessage::user(user_input)]);
+
+                Task::perform(
+                    async move { client.exec_chat(model.as_str(), chat_req, None).await },
+                    |r| {
+                        if let Ok(m) = r {
+                            Message::Ai(AiMessage::Response(m))
+                        } else {
+                            Message::Ai(AiMessage::Failed)
+                        }
+                    },
+                )
             }
             LaunchMode::AppLauncher { app_name, .. } => {
                 if let Some(name) = app_name {
@@ -57,17 +59,26 @@ pub fn update(state: &mut DashIn, message: Message) -> Task<Message> {
             Task::none()
         }
 
-        Message::Ai(AiMessage::ReceiveStream(result)) => {
-            if let LaunchMode::AiPrompt { output, ollama, .. } = &mut state.mode {
-                if let Ok(msg) = serde_json::from_slice::<OllamaResponse>(&result) {
-                    ollama.append(&msg.message.content);
+        Message::Ai(AiMessage::Response(response)) => {
+            if let LaunchMode::AiPrompt {
+                output,
+                output_text,
+                ..
+            } = &mut state.mode
+            {
+                if let Some(msg) = response.content.first_text() {
+                    output_text.push_str(msg);
 
                     output.clear();
-                    output.extend(markdown::parse(ollama.output()));
+                    output.extend(markdown::parse(&output_text));
                 }
             }
 
             Task::none()
+        }
+
+        Message::Ai(AiMessage::Failed) => {
+            todo!("When the response from ollama fails")
         }
         Message::Ai(AiMessage::LinkClicked(_)) => {
             unimplemented!()

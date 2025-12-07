@@ -1,10 +1,8 @@
-use iced::{Color, Theme, task::Handle, theme::Palette, widget::markdown};
+use iced::{Color, Theme, theme::Palette, widget::markdown};
 
 pub use subscription::on_window_event;
 pub use update::update;
 pub use view::view;
-
-use crate::ollama::Ollama;
 
 pub mod subscription;
 pub mod update;
@@ -18,7 +16,8 @@ pub enum LaunchMode {
     },
     AiPrompt {
         output: Vec<markdown::Item>,
-        ollama: Ollama,
+        model: String,
+        output_text: String,
     },
 }
 
@@ -35,9 +34,12 @@ impl Default for LaunchMode {
 
 impl LaunchMode {
     pub fn ai() -> LaunchMode {
+        let model = "qwen3:4b";
+
         LaunchMode::AiPrompt {
             output: markdown::parse("Result will be shown here...").collect(),
-            ollama: Ollama::default(),
+            output_text: String::new(),
+            model: model.to_string(),
         }
     }
 }
